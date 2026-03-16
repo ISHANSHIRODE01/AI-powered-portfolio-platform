@@ -5,115 +5,125 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![Gemini](https://img.shields.io/badge/Google_Gemini-Pro-4285F4?style=for-the-badge&logo=google-gemini)](https://deepmind.google/technologies/gemini/)
 
-> **Elevating Developer Portfolios with Agentic AI and Retrieval Augmented Generation (RAG).**
+> **The ultimate engineering showcase: Automating the bridge between code and recruitment with Agentic AI.**
 
-The **AI-Powered Personal Portfolio Platform** is a sophisticated engineering showcase that transforms manual profile management into an automated, AI-driven experience. By integrating advanced **LLM orchestration**, **vector semantic search**, and **modern full-stack architecture**, this platform doesn't just display projects—it interprets them for recruiters and provides interactive, data-backed insights into a candidate's technical depth.
+The **AI-Powered Personal Portfolio Platform** is a sophisticated full-stack application that transforms raw developer data into a recruiter-ready experience. By combining **GitHub Intelligence**, **LLM-driven text refinement**, and **Retrieval Augmented Generation (RAG)**, it enables developers to showcase their True Technical Value™ without the manual overhead of traditional portfolio builders.
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ High-Level Architecture
 
-The platform follows a robust **Decoupled Micro-Architecture** designed for scalability and high performance.
+The system is built on a **Modular Micro-Service Architecture** to ensure clean separation of concerns and high scalability.
 
 ```mermaid
 graph TD
-    subgraph Frontend [Next.js Client - Vercel]
-        UI[Glassmorphic UI / Tailwind 4]
-        Dashboard[User Dashboard]
-        PublicPage[Public Profile Link]
-        Auth[JWT Session Management]
+    subgraph Client_Layer [Frontend - Next.js 15]
+        Dash[Dashboard View]
+        Profile[Public Portfolio View]
+        Chat[RAG Chat Interface]
+        Enhancer[AI Description Studio]
     end
 
-    subgraph Backend [FastAPI Service - AWS/Render]
-        API[RESTful API Orchestrator]
-        Security[OAuth2 & Passlib Security]
-        Parser[GitHub Repository Parser]
-        AIEngine[AI Logic Layer]
+    subgraph Service_Orchestrator [Backend - FastAPI]
+        Auth[JWT & Supabase Auth]
+        GH[GitHub Parser Service]
+        AISvc[AI Agent Orchestrator]
+        PDF[PDF Resume Generator]
     end
 
-    subgraph Intelligence [AI & Vector Layer]
-        Gemini[Google Gemini Pro - Text Refinement]
-        Groq[Llama 3.1 - Ultra-fast RAG Chat]
-        FAISS[(FAISS Vector Store - Semantic Search)]
-        Embed[Sentence-Transformers - Embeddings]
+    subgraph Intelligence_Layer [AI & Vector Tier]
+        LLM[Gemini Pro & Llama 3.1]
+        FAISS[(FAISS Vector Store)]
+        Embed[Sentence-Transformers]
+        RAG[RAG Query Engine]
     end
 
-    subgraph Persistence [Data Tier]
-        DB[(PostgreSQL / SQLite - SQLAlchemy)]
-        Redis[(Upstash Redis - Session Cache)]
-        S3[(Supabase Storage - Assets)]
+    subgraph Data_Persistence [Persistence Tier]
+        SQL[(PostgreSQL / SQLite)]
+        Redis[(Upstash Redis Cache)]
     end
 
-    %% Flow
-    UI --> API
-    API --> Security
-    API --> Parser
-    API --> AIEngine
-    AIEngine --> Gemini
-    AIEngine --> Groq
-    Groq --> FAISS
+    %% Connections
+    Dash --> Auth
+    Dash --> AISvc
+    Chat --> RAG
+    RAG --> FAISS
+    GH --> Embed
     Embed --> FAISS
-    API --> DB
-    API --> Redis
+    Dash --> PDF
+    AISvc --> LLM
+    Service_Orchestrator --> SQL
+    Service_Orchestrator --> Redis
 ```
 
 ---
 
-## ✨ Core Engineering Features
+## 💎 Key Features
 
-### 🧠 **RAG-Powered AI Interrogator**
-Forget static FAQs. This platform implements **Retrieval Augmented Generation (RAG)** using **FAISS** and **LangChain**. Recruiters can talk to an AI clone of the developer, which fetches relevant context from the developer's actual project descriptions and GitHub READMEs to provide evidence-based answers.
+### 🧠 **RAG-Powered Professional Chatbot**
+- **Semantic Retrieval**: Uses **Sentence-Transformers** to vectorize your project READMEs and descriptions.
+- **Context-Aware Inference**: Queries a **FAISS** vector store to feed real project context into **Llama 3.1 (via Groq)**, allowing recruiters to ask specific questions like *"What was Ishan's role in the ChemViz project?"*
+- **Real-Time Streaming**: Delivers AI responses with ultra-low latency.
 
-### 🤖 **Agentic Description Refinement**
-Leveraging **Google Gemini Pro**, the platform analyzes raw technical notes and "agentically" refines them into ATS-optimized, high-impact bullet points. It doesn't just fix grammar—it identifies technical keywords and quantifies achievements.
+### 🪄 **Agentic "Impact" Enhancer**
+- **ATS Optimization**: Leverages **Google Gemini Pro** to analyze raw project bullet points and transform them into high-impact, STAR-formatted achievement statements.
+- **Contextual Awareness**: The AI understands your entire tech stack to ensure technical accuracy during refinement.
 
-### 🐙 **GitHub Intelligence Engine**
-A custom pipeline that handles:
-- **Recursive Repo Analysis**: Detects language distribution, commit frequency, and project complexity.
-- **Automated Metadata Extraction**: Instantly populates tech stacks and project impact statements.
-- **Async Processing**: Uses Python's `httpx` and `asyncio` for non-blocking repository parsing.
+### 📈 **Dynamic Portfolio Scoring**
+- **Live Benchmarking**: Automatically calculates a "Portfolio Score" based on:
+  - **Skill Density**: Breadth and depth of verified technologies.
+  - **Project Impact**: Complexity and description length analytics.
+  - **GitHub Engagement**: Real-world validation via stars, forks, and commit history.
+- **Actionable Insights**: Provides real-time suggestions on how to improve your scores.
 
-### 🌓 **Next-Gen Aesthetics**
-Build with **Tailwind CSS v4** and **Framer Motion**, the UI features:
-- **Glassmorpic Dashboard**: A premium, frosted-glass design language.
-- **Dynamic Scoring**: Real-time "Portfolio Score" visualization based on data density and skill verification.
-- **Theme Persistence**: Smooth transitions between Sleek Dark Mode and Elegant Light Mode.
+### 📄 **AI-Generated Resume PDF**
+- **One-Click Export**: Generates a professional, clean PDF resume directly from your portfolio data.
+- **Clean Engineering**: Built with `fpdf`, ensuring compatibility with ATS scanners and professional layouts.
+
+### 🐙 **GitHub Deep-Parsing**
+- **Automated Ingestion**: Syncs repositories instantly, detecting primary languages and extracting metadata without manual entry.
+- **Commit History Integration**: Showcases real-world coding consistency.
 
 ---
 
-## 🛠️ Tech Stack & Tooling
+## 🛠️ Technology Deep-Dive
 
-| Layer | Technologies | Rationale |
+| Category | Component | Technology Used |
 | :--- | :--- | :--- |
-| **Frontend** | `Next.js 15+`, `React 19`, `Tailwind v4` | High-performance SSR, Turbopack builds, and cutting-edge styling. |
-| **Backend** | `FastAPI`, `SQLAlchemy`, `Uvicorn` | Asynchronous, type-safe API with minimal overhead. |
-| **AI/ML** | `LangChain`, `FAISS`, `Groq`, `Gemini` | State-of-the-art embedding, vector search, and LLM orchestration. |
-| **Database** | `PostgreSQL`, `Supabase`, `SQLite` | Robust relational data and easy integration with cloud services. |
-| **DevOps** | `Vercel`, `GitHub Actions`, `Redis` | CI/CD automation and high-speed session caching. |
+| **Frontend** | Framework | `Next.js 15 (App Router)`, `React 19` |
+| | Styling | `Tailwind CSS v4 (Alpha)`, `Framer Motion` |
+| | UI Components | `Shadcn UI`, `Radix UI`, `Lucide Icons` |
+| **Backend** | Framework | `FastAPI (Python 3.11+)` |
+| | ORM/DB | `SQLAlchemy`, `PostgreSQL`, `Alembic` |
+| | Security | `python-jose (JWT)`, `Passlib (Argon2)` |
+| **AI / RAG** | LLMs | `Gemini 1.5 Pro`, `Llama 3.1-70B (Groq)` |
+| | Embeddings | `all-MiniLM-L6-v2` |
+| | Vector Store | `FAISS (Fast AI Similarity Search)` |
+| | Orchestration | `LangChain`, `Pydantic Agents` |
+| **DevOps** | Caching | `Upstash Redis` |
+| | Deployment | `Vercel (Frontend)`, `Railway/Render (Backend)` |
 
 ---
 
-## ⚙️ Engineering Setup
+## 🚀 Engineering Setup & Quickstart
 
-### **1. Environment Configuration**
-Clone the repository and create a `.env` file in the `backend/` directory:
-```env
-GEMINI_API_KEY=your_key
-GITHUB_API_KEY=your_key
-DATABASE_URL=sqlite:///./portfolio.db
-JWT_SECRET=your_secret
+### **1. Clone & Environment**
+```bash
+git clone https://github.com/ISHANSHIRODE01/AI-powered-portfolio-platform.git
+cd AI-powered-portfolio-platform
 ```
 
-### **2. Backend Initialization**
+### **2. Backend Setup**
 ```bash
 cd backend
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-python main.py
+# Create .env with GEMINI_API_KEY, GITHUB_API_KEY, SUPABASE_URL
+uvicorn main:app --reload --port 8000
 ```
 
-### **3. Frontend Initialization**
+### **3. Frontend Setup**
 ```bash
 cd frontend
 npm install
@@ -122,25 +132,17 @@ npm run dev
 
 ---
 
-## 🚀 Performance & ATS Optimization
-
-- **Lighthouse Scores**: Optimized for 95+ performance, accessibility, and SEO.
-- **ATS Semantic Structure**: Uses `<article>`, `<section>`, and hierarchical header structures for perfect parsing by recruitment software.
-- **Latency**: Sub-500ms response times for AI-enhanced chat via **Groq Llama 3.1**'s inference engine.
-
----
-
-## 🎯 Strategic Roadmap
-
-- [ ] **Multi-Vector Retrieval**: Support for hybrid BM25 + Vector search for 100% accurate source retrieval.
-- [ ] **Interactive Resume Builder**: Export the AI-refined descriptions into PDF format with one click.
-- [ ] **GitHub Action Integration**: Automatically update your portfolio whenever you push code to a tracked repo.
-
-## 🤝 Contributing & Support
-
-We follow the **GitHub Flow** for contributions. Please open an issue before submitting a PR.
-- **Star the repo** if you find this architecture useful!
-- **Feedback?** Find me on [LinkedIn](https://linkedin.com/in/yourprofile).
+## 🛡️ Security & Privacy
+- **JWT Authentication**: Secure session management for all dashboard actions.
+- **Contextual Sandboxing**: The RAG chatbot is strictly limited to the user's provided data, preventing prompt injection and data leaks.
+- **Environment Isolation**: Sensitive keys are never exposed to the client-side.
 
 ---
-*Architected and Engineered by [Ishan Shirode](https://github.com/ishanshirode)*
+
+## 🗺️ Roadmap
+- [ ] **Multi-Agent Collaboration**: Specialized agents for different engineering roles (DevOps, Frontend, ML).
+- [ ] **Interactive 3D Profile**: A Three.js based "Hub" visualization for top-tier developers.
+- [ ] **Direct Deployment**: Integrate with Vercel/Netlify APIs to deploy project demos directly from the dashboard.
+
+---
+*Developed with ❤️ by [Ishan Shirode](https://github.com/ishanshirode) — Bridging the gap between AI and Human Talent.*
