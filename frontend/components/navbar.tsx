@@ -62,7 +62,7 @@ export function Navbar() {
     };
 
     const links = [
-        { href: "/", label: "Home", protected: false, hideOnAuth: true },
+        { href: "/#how-it-works", label: "How it works", protected: false, hideOnAuth: true },
         { href: "/dashboard", label: "Dashboard", protected: true },
         { href: "/ai-enhancer", label: "AI Enhancer", protected: true },
         { href: "/chat", label: "Ask About Me", protected: true },
@@ -71,15 +71,15 @@ export function Navbar() {
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-neutral-800 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="max-w-[1400px] mx-auto px-6 w-full flex h-16 items-center justify-between">
+            <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex h-16 items-center justify-between">
                 <Link href="/" className="flex items-center space-x-2">
-                    <span className="font-extrabold tracking-tight text-xl md:text-2xl bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
-                        AI Portfolio
+                    <span className="font-extrabold tracking-tight text-xl md:text-2xl text-foreground">
+                        <span className="text-primary" aria-hidden="true">&lt;/&gt;</span> AI Portfolio
                     </span>
                 </Link>
 
                 {/* Desktop Nav */}
-                <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+                <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
                     {links.map(link => {
                         if (link.protected && !user) return null;
                         if (link.hideOnAuth && user) return null;
@@ -108,7 +108,7 @@ export function Navbar() {
                             <div className="flex items-center gap-4">
                                 <span className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                                     <UserIcon className="h-4 w-4" />
-                                    Welcome, {user.username}
+                                    {user.full_name || user.username}
                                 </span>
                                 <Button onClick={handleLogout} variant="outline" size="sm" className="font-semibold rounded-xl px-4 shadow-sm hover:bg-destructive hover:text-destructive-foreground transition-colors">
                                     <LogOut className="h-4 w-4 mr-2" /> Logout
@@ -119,7 +119,7 @@ export function Navbar() {
                 </nav>
 
                 {/* Mobile Hamburger toggle */}
-                <button className="md:hidden p-2 text-muted-foreground" onClick={toggleMenu} aria-label="Toggle Menu">
+                <button className="lg:hidden p-2 text-muted-foreground" onClick={toggleMenu} aria-label="Toggle Menu">
                     {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                 </button>
             </div>
@@ -131,9 +131,9 @@ export function Navbar() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden overflow-hidden bg-background border-b border-neutral-800"
+                        className="lg:hidden overflow-hidden bg-background border-b border-neutral-800"
                     >
-                        <div className="max-w-[1400px] mx-auto px-6 w-full flex flex-col gap-4 py-4">
+                        <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex flex-col gap-4 py-4">
                             {links.map(link => {
                                 if (link.protected && !user) return null;
                                 if (link.hideOnAuth && user) return null;
@@ -163,7 +163,7 @@ export function Navbar() {
                                     <>
                                         <span className="w-full text-center flex items-center gap-2 justify-center py-2 text-muted-foreground font-semibold">
                                             <UserIcon className="h-4 w-4" />
-                                            Welcome, {user.username}
+                                            {user.full_name || user.username}
                                         </span>
                                         <Button variant="outline" onClick={() => { setIsOpen(false); handleLogout(); }} className="w-full justify-center hover:bg-destructive hover:text-destructive-foreground">
                                             <LogOut className="h-4 w-4 mr-2" /> Logout

@@ -4,13 +4,9 @@ import { API_URL } from "@/lib/api";
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Ghost, Loader2, Sparkles, MessageSquare, ExternalLink } from "lucide-react";
+import { Contour } from "@/components/Contour";
+import { Download, MessageSquare, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Container } from "@/components/Container";
 
 interface Skill {
     id: number;
@@ -22,6 +18,8 @@ interface Project {
     id: number;
     title: string;
     description: string;
+    github_url?: string;
+    demo_url?: string;
     tech_stack: string[];
 }
 
@@ -37,136 +35,73 @@ export default function PublicProfile() {
     const params = useParams();
     const username = params.username as string;
 
-    const [loading, setLoading] = useState(true);
+    return <Portfolio key={username} username={username} />;
+}
+
+function Portfolio({ username }: { username: string }) {
     const [profile, setProfile] = useState<Profile | null>(null);
+    const [error, setError] = useState("");
+    const handle = encodeURIComponent(username);
 
     useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                const res = await fetch(`${API_URL}/portfolio/${username}/public`);
-                if (res.ok) {
-                    const data = await res.json();
-                    setProfile(data);
-                } else {
-                    setProfile(null);
-                }
-            } catch {
-                setProfile(null);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchProfile();
-    }, [username]);
+        const controller = new AbortController();
+        fetch(`${API_URL}/portfolio/${handle}/public`, { signal: controller.signal })
+            .then(async response => {
+                if (response.status === 404) return setError("Portfolio not found");
+                if (!response.ok) throw new Error();
+                setProfile(await response.json());
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setError("Could not load this portfolio");
+            });
+        return () => controller.abort();
+    }, [handle]);
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+    if (error) return <section className="m-auto p-10 text-center">
+        <h1 className="mb-6 text-3xl">{error}</h1>
+        <button className="action" onClick={() => location.reload()}>Try again</button>
+        <Link className="ml-6 underline" href="/">Go home</Link>
+    </section>;
+    if (!profile) return <div role="status" className="mx-auto my-16 w-5/6 max-w-5xl animate-pulse">
+        <span className="sr-only">Loading portfolio</span>
+        <div className="h-60 rounded-3xl bg-card"/><div className="mt-8 h-12 w-1/2 rounded-lg bg-card"/>
+    </div>;
+
+    const name = profile.full_name || username;
+    const initials = name.trim().split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase();
+    return <article className="mx-auto w-full max-w-5xl px-5 py-8 [overflow-wrap:anywhere] md:py-14">
+        <div className="relative h-36 overflow-hidden rounded-3xl md:h-52"><Contour/></div>
+        <div className="relative ml-6 -mt-12 grid size-24 place-items-center rounded-3xl border-4 border-background bg-primary text-3xl font-semibold text-primary-foreground">{initials}</div>
+        <header className="flex flex-wrap items-center justify-between gap-6 border-b py-8">
+            <div className="max-w-lg">
+                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{name}</h1>
+                {profile.bio && <p className="mt-3 text-lg text-muted-foreground">{profile.bio}</p>}
             </div>
-        );
-    }
-
-    if (!profile) {
-        return (
-            <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center text-center space-y-6 bg-slate-50 dark:bg-background">
-                <Ghost className="h-20 w-20 text-muted-foreground opacity-20" />
-                <div className="space-y-2">
-                    <h1 className="text-4xl font-extrabold tracking-tight">Profile not found</h1>
-                    <p className="text-muted-foreground text-xl max-w-md mx-auto">The user &quot;{username}&quot; does not exist or their profile is private.</p>
-                </div>
-                <Button asChild size="lg" className="rounded-xl px-8 py-4 font-bold mt-4 shadow-xl hover:-translate-y-1 transition-all duration-200">
-                    <Link href="/">Back to Homepage</Link>
-                </Button>
+            <div className="flex flex-wrap gap-3">
+                <Link className="action" href={`/chat?user=${handle}`}><MessageSquare size={17}/> Ask AI Assistant</Link>
+                <a className="action secondary" href={`${API_URL}/portfolio/${handle}/resume`} download><Download size={17}/> Download resume</a>
             </div>
-        );
-    }
-
-    return (
-        <div className="bg-slate-50/50 dark:bg-background w-full min-h-[calc(100vh-4rem)]">
-            <Container className="py-20 md:py-32 space-y-24 md:space-y-32">
-
-                {/* Header / Hero Section */}
-                <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-8 max-w-4xl mx-auto">
-                    <div className="mx-auto bg-gradient-to-tr from-primary/20 via-primary/10 to-indigo-500/20 w-32 h-32 md:w-40 md:h-40 rounded-full flex items-center justify-center mb-8 shadow-2xl border-4 border-background ring-2 ring-primary/20 relative">
-                        <span className="text-6xl md:text-7xl font-black text-primary drop-shadow-sm">{profile.full_name.charAt(0)}</span>
-                        <div className="absolute -bottom-2 -right-2 bg-background p-2 rounded-full border shadow-lg">
-                            <Sparkles className="h-6 w-6 text-yellow-500" />
-                        </div>
-                    </div>
-                    <div className="space-y-4">
-                        <h1 className="text-5xl md:text-7xl font-black tracking-tighter bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
-                            {profile.full_name}
-                        </h1>
-                        <p className="text-xl md:text-2xl text-neutral-400 leading-relaxed max-w-2xl mx-auto font-medium">
-                            {profile.bio || "Full-stack developer passionate about building AI-powered solutions and scalable architectures."}
-                        </p>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row justify-center gap-6 pt-8">
-                        <Button asChild size="lg" className="rounded-2xl shadow-2xl hover:shadow-primary/25 transition-all duration-300 w-full sm:w-auto h-16 px-10 text-lg font-bold hover:scale-[1.02] active:scale-[0.98]">
-                            <Link href={`/chat?user=${username}`}>
-                                <MessageSquare className="mr-3 h-6 w-6" /> Ask AI Assistant
-                            </Link>
-                        </Button>
-                        <Button asChild variant="outline" size="lg" className="rounded-2xl w-full sm:w-auto h-16 px-10 text-lg font-bold bg-background/50 backdrop-blur-sm border-primary/20 hover:bg-muted transition-all duration-200">
-                            <a href={`${API_URL}/portfolio/${username}/resume`} download target="_blank" rel="noopener noreferrer">
-                                Download Resume
-                            </a>
-                        </Button>
-                    </div>
-                </motion.div>
-
-                {/* Skills Section */}
-                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="space-y-10">
-                    <div className="flex items-center gap-4 border-b pb-6">
-                        <div className="bg-primary/10 p-3 rounded-2xl">
-                            <Sparkles className="h-8 w-8 text-primary" />
-                        </div>
-                        <h2 className="text-4xl md:text-5xl font-black tracking-tight">Tech Expertise</h2>
-                    </div>
-                    <div className="flex flex-wrap gap-4">
-                        {profile.skills.map((skill) => (
-                            <Badge key={skill.id} variant="secondary" className="px-6 py-3 text-base md:text-lg bg-white dark:bg-card border shadow-md hover:shadow-xl hover:border-primary/30 transition-all cursor-default group rounded-2xl">
-                                <span className="font-bold text-foreground group-hover:text-primary transition-colors">{skill.name}</span>
-                                <span className="text-muted-foreground/30 mx-3 font-light">|</span>
-                                <span className="text-muted-foreground text-sm font-semibold uppercase tracking-wider">{skill.level}</span>
-                            </Badge>
-                        ))}
-                    </div>
-                </motion.div>
-
-                {/* Projects Section */}
-                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="space-y-12">
-                    <div className="flex items-center gap-4 border-b pb-6">
-                        <div className="bg-indigo-500/10 p-3 rounded-2xl">
-                            <ExternalLink className="h-8 w-8 text-indigo-500" />
-                        </div>
-                        <h2 className="text-4xl md:text-5xl font-black tracking-tight">Featured Engineering</h2>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 w-full">
-                        {profile.projects.map((project) => (
-                            <Card key={project.id} className="overflow-hidden group hover:border-primary/50 w-full rounded-3xl transition-all duration-300 hover:shadow-2xl bg-card shadow-lg border-primary/5">
-                                <div className="h-2 bg-gradient-to-r from-primary to-indigo-500" />
-                                <CardHeader className="bg-muted/10 p-8 pb-4">
-                                    <CardTitle className="text-2xl md:text-3xl font-black group-hover:text-primary transition-colors tracking-tight">{project.title}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-8 p-8 pt-4">
-                                    <p className="text-muted-foreground text-lg md:text-xl leading-relaxed font-medium line-clamp-4">{project.description}</p>
-                                    <div className="flex gap-2 flex-wrap">
-                                        {project.tech_stack.map((stack) => (
-                                            <Badge key={stack} variant="outline" className="bg-background/80 backdrop-blur-sm font-bold py-1.5 px-3 rounded-lg border-primary/10 hover:border-primary transition-colors">
-                                                {stack}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                </motion.div>
-
-            </Container>
+        </header>
+        <div className="grid gap-10 py-10 md:grid-cols-[1fr_2.4fr]">
+            <section><h2 className="eyebrow mb-5">Skills</h2>
+                {profile.skills.map(s => <div key={s.id} className="flex justify-between gap-2 border-b py-3">
+                    {s.name}<span className="text-sm text-muted-foreground">{s.level}</span>
+                </div>)}
+                {!profile.skills.length && <p className="text-muted-foreground">No skills listed yet.</p>}
+            </section>
+            <section><h2 className="eyebrow mb-5">Projects / {profile.projects.length}</h2>
+                {!profile.projects.length && <p className="text-muted-foreground">No projects published yet.</p>}
+                {profile.projects.map(project => <article key={project.id} className="mb-5 rounded-2xl border bg-card p-6">
+                    <h3 className="text-2xl font-semibold tracking-tight">{project.title}</h3>
+                    <p className="my-4 whitespace-pre-line leading-relaxed text-muted-foreground">{project.description}</p>
+                    <div className="flex flex-wrap gap-2">{project.tech_stack.map((tech,i) =>
+                        <span key={i} className="rounded-lg border px-3 py-1 text-xs">{tech}</span>)}</div>
+                    {[project.github_url, project.demo_url].map((url,i) => url && /^https?:\/\//i.test(url) &&
+                        <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="mt-5 mr-5 inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                            {i ? "Live demo" : "Repository"} <ArrowUpRight size={15}/>
+                        </a>)}
+                </article>)}
+            </section>
         </div>
-    );
+    </article>;
 }

@@ -124,3 +124,40 @@
     @apply bg-background text-foreground;
   }
 }
+.dark {
+  --background: #0c100f;
+  --card: #141a18;
+  --primary: #c0f880;
+  --primary-foreground: #17210f;
+  --muted-foreground: #abb6b0;
+  --ring: var(--primary);
+}
+
+.eyebrow {
+  color: var(--primary);
+  font: 600 0.72rem/1.5 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+  padding: .8rem 1.15rem;
+  border-radius: .8rem;
+  font-size: .92rem;
+  font-weight: 600;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.action.secondary {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.action:hover { filter: brightness(1.14); }
+.action:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }

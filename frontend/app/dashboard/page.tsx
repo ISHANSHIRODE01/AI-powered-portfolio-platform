@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Briefcase, Sparkles, Plus, Star, Award, Eye, ClipboardCheck, Loader2, GitBranch, ExternalLink } from "lucide-react";
+import { Briefcase, Sparkles, Plus, Copy, Award, Eye, ClipboardCheck, Loader2, GitBranch, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -27,6 +27,8 @@ export default function Dashboard() {
     const [user, setUser] = useState<{ id: number; full_name: string; username: string } | null>(null);
     const router = useRouter();
 
+    const [loadError, setLoadError] = useState(false);
+    const [ready, setReady] = useState(false);
     // Data states
     const [skills, setSkills] = useState<{ id: number; name: string; level: string }[]>([]);
     const [projects, setProjects] = useState<{ id: number; title: string; description: string; tech_stack: string[] }[]>([]);
@@ -42,7 +44,7 @@ export default function Dashboard() {
 
     // Form states
     const [newSkillName, setNewSkillName] = useState("");
-    const [newSkillLevel] = useState("Beginner");
+    const [newSkillLevel, setNewSkillLevel] = useState("Beginner");
     const [newProjectTitle, setNewProjectTitle] = useState("");
     const [newProjectDesc, setNewProjectDesc] = useState("");
     const [newProjectTechText, setNewProjectTechText] = useState("");
@@ -72,7 +74,7 @@ export default function Dashboard() {
                     router.push("/login");
                 }
             } catch {
-                console.error("Failed to fetch user");
+                setLoadError(true);
             }
         };
         fetchUser();
@@ -109,11 +111,13 @@ export default function Dashboard() {
                 fetch(`${API_URL}/skills/`, { headers }),
                 fetch(`${API_URL}/repos/`, { headers }),
             ]);
+            if (![pRes, sRes, rRes].every(res => res.ok)) throw new Error("Workspace unavailable");
             if (pRes.ok) setProjects(await pRes.json());
             if (sRes.ok) setSkills(await sRes.json());
             if (rRes.ok) setRepos(await rRes.json());
-        } catch (err) {
-            console.error(err);
+            setReady(true);
+        } catch {
+            setLoadError(true);
         }
         // Refresh analytics after data is loaded
         await refreshAnalytics();
@@ -291,38 +295,44 @@ export default function Dashboard() {
         }
     };
 
-    if (!user) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    if (loadError) return <div role="alert" className="m-auto space-y-5 p-8 text-center">
+        <p>Could not load your workspace.</p><Button onClick={() => location.reload()}>Try again</Button>
+    </div>;
+    if (!user || !ready) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
     return (
         <div className="min-h-screen bg-slate-50/50 dark:bg-background/95 w-full">
-            <Container className="py-20 md:py-28 space-y-16 md:space-y-24 w-full">
-
-                {/* Header Section */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-10 w-full border-b pb-10">
-                    <div className="space-y-3 group">
-                        <Link href={`/${user.username}`} className="block">
-                            <h1 className="text-4xl md:text-5xl font-bold tracking-tight hover:text-primary transition-colors cursor-pointer flex items-center gap-3">
-                                Welcome, <span className="text-primary/80">{user.username}</span>.
-                                <ExternalLink className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </h1>
-                        </Link>
-                        <p className="text-neutral-400 text-lg md:text-xl font-medium">Manage your AI-powered professional identity.</p>
+            <Container className="max-w-7xl py-10 md:py-14 space-y-8 md:px-12">
+                <div className="flex flex-wrap items-center justify-between gap-5">
+                    <div className="min-w-0">
+                        <p className="eyebrow">Portfolio workspace</p>
+                        <h1 className="mt-2 text-4xl font-semibold tracking-tight [overflow-wrap:anywhere]">{user.full_name || user.username}</h1>
                     </div>
-                    <div className="flex gap-4">
-                        <Button asChild className="w-full md:w-auto shadow-sm rounded-xl px-6 py-3 font-medium bg-primary hover:bg-primary/90 text-primary-foreground">
-                            <Link href={`/${user.username}`}><Star className="mr-2 h-4 w-4 fill-current" /> View Public Profile</Link>
-                        </Button>
+                    <div className="flex flex-wrap gap-3">
+                        <button className="action secondary" onClick={async () => {
+                            const url = window.location.origin + "/" + user.username;
+                            if (await copyToClipboard(url)) toast.success("Public link copied");
+                            else window.prompt("Copy your portfolio link", url);
+                        }}><Copy size={16}/>Copy link</button>
+                        <Link className="action" href={`/${user.username}`}>View Public Profile <ExternalLink size={16}/></Link>
                     </div>
                 </div>
-
+                {(!projects.length || !skills.length) && <section className="rounded-2xl border bg-card p-6">
+                    <h2 className="text-xl font-medium">Set up your portfolio</h2>
+                    <p className="my-2 text-sm text-muted-foreground">Your profile is public. Saved changes appear immediately.</p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                        {!projects.length && <Button onClick={() => setActiveTab("projects")}>Add your first project</Button>}
+                        {!skills.length && <Button variant="outline" onClick={() => setActiveTab("skills")}>List your skills</Button>}
+                    </div>
+                </section>}
                 {/* Tabs Layout */}
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                    <TabsList className="grid w-full grid-cols-5 md:inline-flex md:h-14 md:bg-muted/50 p-1.5 rounded-2xl mb-12">
-                        <TabsTrigger value="analytics" className="rounded-xl md:px-8">Analytics</TabsTrigger>
-                        <TabsTrigger value="projects" className="rounded-xl md:px-8">Projects</TabsTrigger>
-                        <TabsTrigger value="skills" className="rounded-xl md:px-8">Skills</TabsTrigger>
-                        <TabsTrigger value="repos" className="rounded-xl md:px-8">Repos</TabsTrigger>
-                        <TabsTrigger value="enhancer" className="rounded-xl md:px-8">AI Enhancer</TabsTrigger>
+                    <TabsList className="flex w-full flex-wrap gap-1 !h-auto bg-muted/50 p-1.5 rounded-2xl mb-6">
+                        <TabsTrigger value="analytics" className="min-h-10 rounded-xl px-3 lg:px-8">Analytics</TabsTrigger>
+                        <TabsTrigger value="projects" className="min-h-10 rounded-xl px-3 lg:px-8">Projects</TabsTrigger>
+                        <TabsTrigger value="skills" className="min-h-10 rounded-xl px-3 lg:px-8">Skills</TabsTrigger>
+                        <TabsTrigger value="repos" className="min-h-10 rounded-xl px-3 lg:px-8">Repos</TabsTrigger>
+                        <TabsTrigger value="enhancer" className="min-h-10 rounded-xl px-3 lg:px-8">AI Enhancer</TabsTrigger>
                     </TabsList>
 
                     <AnimatePresence mode="wait">
@@ -338,7 +348,7 @@ export default function Dashboard() {
                                 {analyticsLoading && !analytics ? (
                                     <div className="flex items-center justify-center h-48"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
                                 ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10 w-full">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                                         <AnalyticsCard
                                             title="Portfolio Score"
                                             value={analytics?.score ?? 0}
@@ -354,7 +364,7 @@ export default function Dashboard() {
                                             icon={<Eye className="h-6 w-6 text-purple-500" />}
                                             colorClass="from-purple-500/10 to-purple-500/5 border-purple-200 dark:border-purple-900"
                                         />
-                                        <Card className="col-span-1 md:col-span-2 lg:col-span-3 border shadow-md w-full rounded-2xl overflow-hidden">
+                                        <Card className="col-span-1 md:col-span-2 border shadow-md w-full rounded-2xl overflow-hidden">
                                             <CardHeader className="p-8 pb-4 bg-muted/20">
                                                 <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                                                     <ClipboardCheck className="h-4 w-4" /> Score Breakdown
@@ -583,6 +593,11 @@ export default function Dashboard() {
                                             </DialogHeader>
                                             <div className="space-y-4 pt-4">
                                                 <Input placeholder="Skill Name (e.g. React)" value={newSkillName} onChange={e => setNewSkillName(e.target.value)} />
+                                            <label className="grid gap-2 text-sm">Proficiency
+                                                <select className="rounded-lg border bg-card p-2" value={newSkillLevel} onChange={e => setNewSkillLevel(e.target.value)}>
+                                                    <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+                                                </select>
+                                            </label>
                                             </div>
                                             <DialogFooter>
                                                 <Button onClick={handleAddSkill} disabled={!newSkillName}>Save Skill</Button>
