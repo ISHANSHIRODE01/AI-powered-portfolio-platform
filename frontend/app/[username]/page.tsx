@@ -62,14 +62,14 @@ function Portfolio({ username }: { username: string }) {
         <button className="action" onClick={() => location.reload()}>Try again</button>
         <Link className="ml-6 underline" href="/">Go home</Link>
     </section>;
-    if (!profile) return <div role="status" className="mx-auto my-16 w-5/6 max-w-5xl animate-pulse">
+    if (!profile) return <div role="status" className="page-shell my-16 animate-pulse">
         <span className="sr-only">Loading portfolio</span>
         <div className="h-60 rounded-3xl bg-card"/><div className="mt-8 h-12 w-1/2 rounded-lg bg-card"/>
     </div>;
 
     const name = profile.full_name || username;
     const initials = name.trim().split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase();
-    return <article className="mx-auto w-full max-w-5xl px-5 py-8 [overflow-wrap:anywhere] md:py-14">
+    return <article className="page-shell py-8 [overflow-wrap:anywhere] md:py-14">
         <div className="relative h-36 overflow-hidden rounded-3xl md:h-52"><Contour/></div>
         <div className="relative ml-6 -mt-12 grid size-24 place-items-center rounded-3xl border-4 border-background bg-primary text-3xl font-semibold text-primary-foreground">{initials}</div>
         <header className="flex flex-wrap items-center justify-between gap-6 border-b py-8">
@@ -93,7 +93,7 @@ function Portfolio({ username }: { username: string }) {
                 {!profile.projects.length && <p className="text-muted-foreground">No projects published yet.</p>}
                 {profile.projects.map(project => <article key={project.id} className="mb-5 rounded-2xl border bg-card p-6">
                     <h3 className="text-2xl font-semibold tracking-tight">{project.title}</h3>
-                    <p className="my-4 whitespace-pre-line leading-relaxed text-muted-foreground">{project.description}</p>
+                    <p className="my-4 max-w-prose whitespace-pre-line leading-relaxed text-muted-foreground">{project.description}</p>
                     <div className="flex flex-wrap gap-2">{project.tech_stack.map((tech,i) =>
                         <span key={i} className="rounded-lg border px-3 py-1 text-xs">{tech}</span>)}</div>
                     {[project.github_url, project.demo_url].map((url,i) => url && /^https?:\/\//i.test(url) &&

@@ -302,7 +302,7 @@ export default function Dashboard() {
 
     return (
         <div className="min-h-screen bg-slate-50/50 dark:bg-background/95 w-full">
-            <Container className="max-w-7xl py-10 md:py-14 space-y-8 md:px-12">
+            <Container className="py-10 md:py-14 space-y-8">
                 <div className="flex flex-wrap items-center justify-between gap-5">
                     <div className="min-w-0">
                         <p className="eyebrow">Portfolio workspace</p>
