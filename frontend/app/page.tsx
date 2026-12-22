@@ -9,7 +9,7 @@ const steps = [
 ];
 
 export default function Home() {
-    return <div className="mx-auto w-full max-w-7xl px-6 md:px-12">
+    return <div className="page-shell">
         <section className="grid items-center gap-14 py-14 md:py-24 lg:grid-cols-[1.1fr_1fr]">
             <div>
                 <p className="eyebrow flex items-center gap-3"><span className="h-px w-8 bg-primary" /> Developer portfolios</p>

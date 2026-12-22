@@ -71,7 +71,7 @@ export function Navbar() {
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-neutral-800 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex h-16 items-center justify-between">
+            <div className="page-shell flex h-16 items-center justify-between">
                 <Link href="/" className="flex items-center space-x-2">
                     <span className="font-extrabold tracking-tight text-xl md:text-2xl text-foreground">
                         <span className="text-primary" aria-hidden="true">&lt;/&gt;</span> AI Portfolio
@@ -133,7 +133,7 @@ export function Navbar() {
                         exit={{ opacity: 0, height: 0 }}
                         className="lg:hidden overflow-hidden bg-background border-b border-neutral-800"
                     >
-                        <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex flex-col gap-4 py-4">
+                        <div className="page-shell flex flex-col gap-4 py-4">
                             {links.map(link => {
                                 if (link.protected && !user) return null;
                                 if (link.hideOnAuth && user) return null;
