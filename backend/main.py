@@ -1,7 +1,4 @@
-import os
-from dotenv import load_dotenv
-load_dotenv()
-
+from config import ORIGINS
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base
@@ -15,8 +12,7 @@ app = FastAPI(title="AI-Powered Personal Portfolio Platform API")
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins, adjust in production
-    allow_credentials=True,
+    allow_origins=ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

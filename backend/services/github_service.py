@@ -1,26 +1,21 @@
-import os
+from config import GITHUB_API_KEY
 import requests
 import re
 from fastapi import HTTPException
-from dotenv import load_dotenv
-from services.gemini_service import generate_response
-
-load_dotenv()
-
-GITHUB_API_KEY = os.getenv("GITHUB_API_KEY")
-
-print("GitHub token loaded:", bool(GITHUB_API_KEY))
+from services.gemini_service import generate_response, AIUnavailable
 
 def extract_owner_repo(repo_url: str):
     """Extract owner and repository name from a GitHub URL."""
-    pattern = r"github\.com/([^/]+)/([^/]+)"
-    match = re.search(pattern, repo_url)
+    pattern = r"https://github\.com/([A-Za-z0-9_-]+)/([A-Za-z0-9_.-]+)/?"
+    match = re.fullmatch(pattern, repo_url)
     if not match:
         raise HTTPException(status_code=400, detail="Invalid GitHub URL provided.")
     
     owner = match.group(1)
-    repo = match.group(2).replace(".git", "").strip("/")
+    repo = match.group(2).removesuffix(".git")
     
+    if not repo.strip("."):
+        raise HTTPException(400, "Invalid repository name.")
     return owner, repo
 
 def fetch_github_repository(repo_url: str):
@@ -36,7 +31,10 @@ def fetch_github_repository(repo_url: str):
     if GITHUB_API_KEY:
         headers["Authorization"] = f"token {GITHUB_API_KEY}"
     
-    response = requests.get(url, headers=headers)
+    try:
+        response = requests.get(url, headers=headers, timeout=10)
+    except requests.RequestException:
+        raise HTTPException(502, "GitHub is temporarily unavailable.")
     
     if response.status_code == 404:
         raise HTTPException(status_code=404, detail="Repository not found on GitHub.")
@@ -46,6 +44,8 @@ def fetch_github_repository(repo_url: str):
         raise HTTPException(status_code=response.status_code, detail=f"GitHub API Error: {response.text}")
         
     data = response.json()
+    if data.get("private"):
+        raise HTTPException(404, "Public repository not found.")
     
     return {
         "name": data.get("name"),
@@ -81,7 +81,10 @@ Please output your analysis clearly with the following sections:
 • Suggested Improvements
 """
     
-    analysis = generate_response(prompt)
+    try:
+        analysis = generate_response(prompt)
+    except AIUnavailable:
+        analysis = "AI analysis unavailable. " + (repo_data["description"] or repo_data["name"])
     
     return {
         "repository": repo_data,

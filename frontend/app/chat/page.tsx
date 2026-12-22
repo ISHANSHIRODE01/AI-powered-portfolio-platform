@@ -1,54 +1,63 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState, useRef, useEffect, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Sparkles, Send, Bot, User, Mic, Loader2, Info } from "lucide-react";
+import { Send, Bot, User, Lightbulb, Loader2, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import { Container } from "@/components/Container";
 
-function ChatContent() {
+function ChatContent({ username }: { username: string | null }) {
     const [messages, setMessages] = useState([
         { role: "assistant", content: "Hi! I am the AI assistant trained on this professional's profile. You can ask me about their skills, experience, or projects!" }
     ]);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
-    const [session] = useState(`sess_${Math.random().toString(36).substring(7)}`);
+    const [session] = useState(() => Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"));
+    const [unavailable, setUnavailable] = useState(false);
     const [targetUserId, setTargetUserId] = useState<number | null>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
-    const searchParams = useSearchParams();
+
 
     useEffect(() => {
         const initChat = async () => {
-            const username = searchParams.get("user");
+
             try {
                 if (username) {
-                    const res = await fetch(`http://localhost:8000/portfolio/${username}/public`);
+                    const res = await fetch(`${API_URL}/portfolio/${encodeURIComponent(username)}/public`);
                     if (res.ok) {
                         const data = await res.json();
                         setTargetUserId(data.user_id);
+                    } else {
+                        setUnavailable(true);
                     }
                 } else {
                     const token = localStorage.getItem("token");
+                    if (!token) setUnavailable(true);
                     if (token) {
-                        const res = await fetch("http://localhost:8000/auth/me", {
+                        const res = await fetch(`${API_URL}/auth/me`, {
                             headers: { "Authorization": `Bearer ${token}` }
                         });
                         if (res.ok) {
                             const data = await res.json();
                             setTargetUserId(data.id);
+                        } else {
+                            setUnavailable(true);
                         }
                     }
                 }
             } catch (error) {
+                setUnavailable(true);
                 console.error("Could not fetch target user:", error);
             }
         };
         initChat();
-    }, [searchParams]);
+    }, [username]);
 
     // Auto scroll to bottom
     useEffect(() => {
@@ -67,13 +76,13 @@ function ChatContent() {
         setLoading(true);
 
         try {
-            const res = await fetch("http://localhost:8000/ai/chat", {
+            const res = await fetch(`${API_URL}/ai/chat`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ question: userMsg, user_id: targetUserId, session_id: session })
             });
             const data = await res.json();
-            setMessages(prev => [...prev, { role: "assistant", content: data.answer || "I did not understand that." }]);
+            setMessages(prev => [...prev, { role: "assistant", content: data.answer || "Chat is temporarily unavailable. Please try again later." }]);
         } catch {
             setMessages(prev => [...prev, { role: "assistant", content: "Sorry, I am having trouble connecting to my service right now." }]);
         } finally {
@@ -81,7 +90,7 @@ function ChatContent() {
         }
     };
 
-    const handleMicClick = () => {
+    const handleLightbulbClick = () => {
         if (input.trim()) return;
         setInput("What are their key projects?");
     };
@@ -99,7 +108,7 @@ function ChatContent() {
                             <div className="flex items-center gap-2 mt-1">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                                 <p className="text-sm text-muted-foreground font-semibold uppercase tracking-wider">
-                                    {targetUserId ? "Digital Identity AI Agent" : "System Synchronizing..."}
+                                    {unavailable ? "Profile unavailable" : targetUserId ? "Digital Identity AI Agent" : "System Synchronizing..."}
                                 </p>
                             </div>
                         </div>
@@ -172,22 +181,22 @@ function ChatContent() {
                                 type="button"
                                 variant="outline"
                                 size="icon"
-                                onClick={handleMicClick}
-                                title="Hold to dictate (Voice AI)"
+                                onClick={handleLightbulbClick}
+                                title="Suggest a question about projects"
                                 className="shrink-0 h-12 w-12 md:h-14 md:w-14 rounded-full hidden sm:flex border-primary/20 bg-muted/30 hover:bg-muted transition-all active:scale-90"
                             >
-                                <Mic className="h-5 w-5 md:h-6 md:w-6 text-primary" />
+                                <Lightbulb className="h-5 w-5 md:h-6 md:w-6 text-primary" />
                             </Button>
                             <Input
                                 placeholder="Ask me anything..."
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
-                                disabled={loading}
+                                disabled={!targetUserId || loading}
                                 className="flex-1 h-12 md:h-14 rounded-2xl px-6 md:px-8 bg-muted/50 border-muted-foreground/10 focus-visible:ring-primary/50 text-base md:text-lg shadow-inner"
                             />
                             <Button
                                 type="submit"
-                                disabled={loading || !input.trim()}
+                                disabled={!targetUserId || loading || !input.trim()}
                                 size="icon"
                                 className="shrink-0 h-12 w-12 md:h-14 md:w-14 rounded-full shadow-2xl transition-all active:scale-90 bg-primary hover:shadow-primary/25"
                             >
@@ -205,10 +214,15 @@ function ChatContent() {
     );
 }
 
+function ChatTarget() {
+    const username = useSearchParams().get("user");
+    return <ChatContent key={username} username={username} />;
+}
+
 export default function ChatPage() {
     return (
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>
-            <ChatContent />
+            <ChatTarget />
         </Suspense>
     );
 }

@@ -1,26 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
+import { API_URL, saveSession } from "@/lib/api";
+
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 export default function DemoPage() {
     const router = useRouter();
 
+    const started = useRef(false);
     useEffect(() => {
+        if (started.current) return;
+        started.current = true;
         const initDemo = async () => {
             try {
-                const res = await fetch("http://localhost:8000/auth/demo", { method: "POST" });
+                const res = await fetch(`${API_URL}/auth/demo`, { method: "POST" });
                 if (res.ok) {
                     const data = await res.json();
-                    localStorage.setItem("token", data.access_token);
-                    document.cookie = `token=${data.access_token}; path=/; max-age=86400;`;
-                    router.push("/dashboard");
+                    saveSession(data);
+                    router.replace("/dashboard");
                 } else {
-                    router.push("/login");
+                    router.replace("/login");
                 }
             } catch {
-                router.push("/login");
+                router.replace("/login");
             }
         };
         initDemo();

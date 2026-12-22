@@ -6,9 +6,12 @@ alembic
 pydantic
 pydantic[email]
 python-jose[cryptography]
-passlib[bcrypt]
+bcrypt
+requests
 python-multipart
+fpdf==1.7.2
 redis
+cachetools
 faiss-cpu
 langchain
 langchain-community

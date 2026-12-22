@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
@@ -59,7 +61,7 @@ export default function Dashboard() {
             if (!token) return router.push("/login");
 
             try {
-                const res = await fetch("http://localhost:8000/auth/me", {
+                const res = await fetch(`${API_URL}/auth/me`, {
                     headers: { "Authorization": `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -82,7 +84,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("token");
         if (!token) return;
         try {
-            const res = await fetch("http://localhost:8000/ai/analyze", {
+            const res = await fetch(`${API_URL}/ai/analyze`, {
                 method: "POST",
                 headers: { "Authorization": `Bearer ${token}` }
             });
@@ -103,9 +105,9 @@ export default function Dashboard() {
         const headers = { "Authorization": `Bearer ${token}` };
         try {
             const [pRes, sRes, rRes] = await Promise.all([
-                fetch("http://localhost:8000/projects/", { headers }),
-                fetch("http://localhost:8000/skills/", { headers }),
-                fetch("http://localhost:8000/repos/", { headers }),
+                fetch(`${API_URL}/projects/`, { headers }),
+                fetch(`${API_URL}/skills/`, { headers }),
+                fetch(`${API_URL}/repos/`, { headers }),
             ]);
             if (pRes.ok) setProjects(await pRes.json());
             if (sRes.ok) setSkills(await sRes.json());
@@ -120,7 +122,7 @@ export default function Dashboard() {
         setLoading(true);
         const token = localStorage.getItem("token");
         try {
-            const res = await fetch("http://localhost:8000/ai/enhance", {
+            const res = await fetch(`${API_URL}/ai/enhance`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -144,7 +146,7 @@ export default function Dashboard() {
 
     const handleAddSkill = async () => {
         const token = localStorage.getItem("token");
-        const res = await fetch("http://localhost:8000/skills/", {
+        const res = await fetch(`${API_URL}/skills/`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -166,7 +168,7 @@ export default function Dashboard() {
     const handleAddProject = async () => {
         const token = localStorage.getItem("token");
         const techStack = newProjectTechText.split(",").map(s => s.trim()).filter(Boolean);
-        const res = await fetch("http://localhost:8000/projects/", {
+        const res = await fetch(`${API_URL}/projects/`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -192,7 +194,7 @@ export default function Dashboard() {
         try {
             setLoading(true);
             // Call the working /analyze-github endpoint
-            const res = await fetch(`http://localhost:8000/analyze-github`, {
+            const res = await fetch(`${API_URL}/analyze-github`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -204,7 +206,7 @@ export default function Dashboard() {
             if (res.ok) {
                 const repo = data.repository;
                 // Save the repo to the user's profile
-                const createRes = await fetch("http://localhost:8000/repos/", {
+                const createRes = await fetch(`${API_URL}/repos/`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -245,7 +247,7 @@ export default function Dashboard() {
         setImportLoading(true);
         try {
             // Step 1: Fetch repo data from GitHub via backend
-            const res = await fetch(`http://localhost:8000/analyze-github`, {
+            const res = await fetch(`${API_URL}/analyze-github`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
                 body: JSON.stringify({ repo_url: importRepoUrl })
@@ -260,13 +262,14 @@ export default function Dashboard() {
             const techStack = repo.language ? [repo.language] : [];
 
             // Step 2: Immediately save as project
-            const createRes = await fetch("http://localhost:8000/projects/", {
+            const createRes = await fetch(`${API_URL}/projects/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
                 body: JSON.stringify({
                     title: repo.name,
                     description: repo.description || `GitHub repository: ${repo.name}`,
-                    tech_stack: techStack
+                    tech_stack: techStack,
+                    github_url: importRepoUrl
                 })
             });
 
@@ -339,7 +342,7 @@ export default function Dashboard() {
                                         <AnalyticsCard
                                             title="Portfolio Score"
                                             value={analytics?.score ?? 0}
-                                            sub={analytics?.score && analytics.score >= 80 ? "Top 15% of peers" : analytics?.score && analytics.score >= 60 ? "Above average" : "Keep adding projects!"}
+                                            sub={analytics?.score && analytics.score >= 80 ? "Strong portfolio coverage" : analytics?.score && analytics.score >= 60 ? "Good progress" : "Keep adding projects!"}
                                             icon={<Award className="h-6 w-6 text-blue-500" />}
                                             colorClass="from-blue-500/10 to-blue-500/5 border-blue-200 dark:border-blue-900"
                                             loading={analyticsLoading}
@@ -362,7 +365,7 @@ export default function Dashboard() {
                                                     <ScoreBar label="Skills Validation" score={analytics?.breakdown.skills ?? 0} color="bg-blue-500" />
                                                     <ScoreBar label="Project Impact" score={analytics?.breakdown.projects ?? 0} color="bg-purple-500" />
                                                     <ScoreBar label="Experience Depth" score={analytics?.breakdown.experience ?? 0} color="bg-emerald-500" />
-                                                    <ScoreBar label="Resume ATS Match" score={analytics?.breakdown.resume ?? 0} color="bg-amber-500" />
+                                                    <ScoreBar label="Resume readiness" score={analytics?.breakdown.resume ?? 0} color="bg-amber-500" />
                                                 </div>
                                                 {analytics?.suggestions && analytics.suggestions.length > 0 && (
                                                     <div className="mt-6 space-y-2">

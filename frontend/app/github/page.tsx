@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -24,7 +26,7 @@ export default function GitHubAnalyzer() {
             if (!token) return router.push("/login");
 
             try {
-                const res = await fetch("http://localhost:8000/auth/me", {
+                const res = await fetch(`${API_URL}/auth/me`, {
                     headers: { "Authorization": `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -52,7 +54,7 @@ export default function GitHubAnalyzer() {
         setInsights(""); // clear previous insights
         const token = localStorage.getItem("token");
         try {
-            const res = await fetch(`http://localhost:8000/analyze-github`, {
+            const res = await fetch(`${API_URL}/analyze-github`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

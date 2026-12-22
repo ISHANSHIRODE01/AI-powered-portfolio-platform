@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from "@/components/ui/card";
@@ -26,7 +28,7 @@ export default function AIEnhancer() {
             if (!token) return router.push("/login");
 
             try {
-                const res = await fetch("http://localhost:8000/auth/me", {
+                const res = await fetch(`${API_URL}/auth/me`, {
                     headers: { "Authorization": `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -45,7 +47,7 @@ export default function AIEnhancer() {
         setLoading(true);
         const token = localStorage.getItem("token");
         try {
-            const res = await fetch("http://localhost:8000/ai/enhance", {
+            const res = await fetch(`${API_URL}/ai/enhance`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

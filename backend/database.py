@@ -1,15 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-import os
-from dotenv import load_dotenv
+from config import DATABASE_URL as SQLALCHEMY_DATABASE_URL
 
-load_dotenv()
-
-# We will use SQLite for simplicity in local dev, but PostgreSQL in prod.
-# The user specified PostgreSQL, so let's allow an env override.
-SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./portfolio.db")
-
-# connect_args={"check_same_thread": False} is needed only for SQLite
 connect_args = {"check_same_thread": False} if "sqlite" in SQLALCHEMY_DATABASE_URL else {}
 
 engine = create_engine(

@@ -11,7 +11,7 @@ VECTOR_DB_PATH = os.getenv("VECTOR_DB_PATH", "./faiss_store")
 if not os.path.exists(VECTOR_DB_PATH):
     os.makedirs(VECTOR_DB_PATH)
 
-_user_vector_stores = {}
+
 
 class VectorService:
     def __init__(self, user_id: int):
@@ -74,8 +74,6 @@ class VectorService:
 
 def build_user_vector_store(user_id: int, db: Session) -> VectorService:
     """Chunks data logically and stores metadata for FAISS search"""
-    if user_id in _user_vector_stores:
-        return _user_vector_stores[user_id]
         
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
@@ -102,5 +100,4 @@ def build_user_vector_store(user_id: int, db: Session) -> VectorService:
     vector_service = VectorService(user_id)
     vector_service.store_documents(docs)
     
-    _user_vector_stores[user_id] = vector_service
     return vector_service

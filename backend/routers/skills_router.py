@@ -10,7 +10,7 @@ router = APIRouter(prefix="/skills", tags=["skills"])
 
 @router.post("/", response_model=schemas.SkillResponse)
 def create_skill(skill: schemas.SkillCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    db_skill = models.Skill(**skill.dict(), user_id=current_user.id)
+    db_skill = models.Skill(**skill.model_dump(), user_id=current_user.id)
     db.add(db_skill)
     db.commit()
     db.refresh(db_skill)

@@ -14,18 +14,7 @@ export default function Home() {
 
   const handleDemo = async () => {
     setDemoLoading(true);
-    try {
-      const res = await fetch("http://localhost:8000/auth/demo", { method: "POST" });
-      if (res.ok) {
-        router.push("/demo");
-      } else {
-        router.push("/demo");
-      }
-    } catch {
-      router.push("/demo");
-    } finally {
-      setDemoLoading(false);
-    }
+    router.push("/demo");
   };
 
   return (

@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,15 +20,14 @@ export default function SignUp() {
     const [password, setPassword] = useState("");
     const router = useRouter();
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
 
         try {
-            // Generate username from email
-            const username = email.split('@')[0];
+            const username = new FormData(e.currentTarget).get("username");
 
-            const res = await fetch("http://localhost:8000/auth/signup", {
+            const res = await fetch(`${API_URL}/auth/signup`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -42,7 +43,7 @@ export default function SignUp() {
                 router.push("/login");
             } else {
                 const data = await res.json();
-                toast.error(data.detail || "Failed to create account");
+                toast.error(typeof data.detail === "string" ? data.detail : "Check your username, email and password.");
             }
         } catch {
             toast.error("An error occurred. Please try again.");
@@ -88,12 +89,16 @@ export default function SignUp() {
                                         <Input id="name" type="text" placeholder="John Doe" required value={name} onChange={(e) => setName(e.target.value)} disabled={loading} className="h-14 border-muted-foreground/20 rounded-xl bg-muted/30 focus-visible:ring-primary/50 text-base" />
                                     </div>
                                     <div className="space-y-3">
+                                        <label htmlFor="username" className="text-sm font-semibold">Public username</label>
+                                        <Input id="username" name="username" required pattern="[a-zA-Z0-9_\-]{1,40}" placeholder="alex-dev" className="h-14 rounded-xl" />
+                                    </div>
+                                    <div className="space-y-3">
                                         <label htmlFor="email" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
                                         <Input id="email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} className="h-14 border-muted-foreground/20 rounded-xl bg-muted/30 focus-visible:ring-primary/50 text-base" />
                                     </div>
                                     <div className="space-y-3">
                                         <label htmlFor="password" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Password</label>
-                                        <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} className="h-14 border-muted-foreground/20 rounded-xl bg-muted/30 focus-visible:ring-primary/50 text-base" />
+                                        <Input id="password" type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} className="h-14 border-muted-foreground/20 rounded-xl bg-muted/30 focus-visible:ring-primary/50 text-base" />
                                     </div>
                                 </CardContent>
                                 <CardFooter className="flex flex-col gap-6 p-8 pt-0">

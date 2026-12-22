@@ -18,7 +18,7 @@ def ping():
 @router.get("/{username}/public")
 def get_public_portfolio(username: str, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.username == username).first()
-    if not user:
+    if not user or not user.is_active:
         raise HTTPException(status_code=404, detail="User not found")
         
     # Log the view
@@ -63,7 +63,7 @@ def get_my_analytics(db: Session = Depends(get_db), current_user: models.User = 
 @router.get("/{username}/resume")
 def get_resume_pdf(username: str, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.username == username).first()
-    if not user:
+    if not user or not user.is_active:
         raise HTTPException(status_code=404, detail="User not found")
         
     pdf_content = generate_resume_pdf(user)

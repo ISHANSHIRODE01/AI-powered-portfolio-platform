@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ export function Navbar() {
             }
 
             try {
-                const res = await fetch("http://localhost:8000/auth/me", {
+                const res = await fetch(`${API_URL}/auth/me`, {
                     headers: {
                         "Authorization": `Bearer ${token}`
                     }

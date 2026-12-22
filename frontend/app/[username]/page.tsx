@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -41,7 +43,7 @@ export default function PublicProfile() {
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                const res = await fetch(`http://localhost:8000/portfolio/${username}/public`);
+                const res = await fetch(`${API_URL}/portfolio/${username}/public`);
                 if (res.ok) {
                     const data = await res.json();
                     setProfile(data);
@@ -108,7 +110,7 @@ export default function PublicProfile() {
                             </Link>
                         </Button>
                         <Button asChild variant="outline" size="lg" className="rounded-2xl w-full sm:w-auto h-16 px-10 text-lg font-bold bg-background/50 backdrop-blur-sm border-primary/20 hover:bg-muted transition-all duration-200">
-                            <a href={`http://127.0.0.1:8000/portfolio/${username}/resume`} download target="_blank" rel="noopener noreferrer">
+                            <a href={`${API_URL}/portfolio/${username}/resume`} download target="_blank" rel="noopener noreferrer">
                                 Download Resume
                             </a>
                         </Button>

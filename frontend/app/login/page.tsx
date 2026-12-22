@@ -1,5 +1,7 @@
 "use client";
 
+import { API_URL, saveSession } from "@/lib/api";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +28,7 @@ export default function Login() {
             formData.append("username", email);
             formData.append("password", password);
 
-            const res = await fetch("http://localhost:8000/auth/login", {
+            const res = await fetch(`${API_URL}/auth/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
                 body: formData
@@ -34,9 +36,7 @@ export default function Login() {
 
             if (res.ok) {
                 const data = await res.json();
-                localStorage.setItem("token", data.access_token);
-                // Also set cookie for middleware if needed
-                document.cookie = `token=${data.access_token}; path=/; max-age=86400;`;
+                saveSession(data);
                 toast.success("Welcome back!");
                 router.push("/dashboard");
             } else {

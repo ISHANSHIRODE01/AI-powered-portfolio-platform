@@ -7,6 +7,10 @@ export function middleware(request: NextRequest) {
     const protectedRoutes = ['/dashboard', '/chat', '/ai-enhancer', '/github']
     const isProtected = protectedRoutes.some(route => request.nextUrl.pathname.startsWith(route))
 
+    if (request.nextUrl.pathname === '/chat' && request.nextUrl.searchParams.get('user')?.trim()) {
+        return NextResponse.next()
+    }
+
     if (isProtected) {
         if (!token) {
             return NextResponse.redirect(new URL('/login', request.url))

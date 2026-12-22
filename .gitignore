@@ -67,3 +67,6 @@ frontend/.next/
 frontend/node_modules/
 frontend/.env*
 uploads/
+
+!frontend/lib/
+!frontend/.env.example

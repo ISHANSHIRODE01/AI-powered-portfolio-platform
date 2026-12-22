@@ -1,11 +1,16 @@
 # 🚀 AI-Powered Personal Portfolio Platform
 
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109-05998b?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![Gemini](https://img.shields.io/badge/Google_Gemini-Pro-4285F4?style=for-the-badge&logo=google-gemini)](https://deepmind.google/technologies/gemini/)
 
-> **The ultimate engineering showcase: Automating the bridge between code and recruitment with Agentic AI.**
+## Local demo
+
+Open [the demo](http://localhost:3000/demo) after starting both servers. Each visit creates a separate sample account with two projects and six skills. Choose **View Public Profile** and open the link in a private window to test chat and the PDF download. Demo records remain in the database after logout. Use a disposable database for repeated demos.
+
+The architecture below includes planned capabilities. The local app uses FastAPI, SQLAlchemy, bcrypt, JWT and optional Gemini. Without a Gemini key, chat displays a labeled profile summary, GitHub imports use repository metadata, and the enhancer reports that AI is unavailable. Portfolio scoring uses local rules.
+
 
 The **AI-Powered Personal Portfolio Platform** is a sophisticated full-stack application that transforms raw developer data into a recruiter-ready experience. By combining **GitHub Intelligence**, **LLM-driven text refinement**, and **Retrieval Augmented Generation (RAG)**, it enables developers to showcase their True Technical Value™ without the manual overhead of traditional portfolio builders.
 
@@ -17,7 +22,7 @@ The system is built on a **Modular Micro-Service Architecture** to ensure clean 
 
 ```mermaid
 graph TD
-    subgraph Client_Layer [Frontend - Next.js 15]
+    subgraph Client_Layer [Frontend - Next.js 16]
         Dash[Dashboard View]
         Profile[Public Portfolio View]
         Chat[RAG Chat Interface]
@@ -90,13 +95,13 @@ graph TD
 
 | Category | Component | Technology Used |
 | :--- | :--- | :--- |
-| **Frontend** | Framework | `Next.js 15 (App Router)`, `React 19` |
+| **Frontend** | Framework | `Next.js 16 (App Router)`, `React 19` |
 | | Styling | `Tailwind CSS v4 (Alpha)`, `Framer Motion` |
 | | UI Components | `Shadcn UI`, `Radix UI`, `Lucide Icons` |
 | **Backend** | Framework | `FastAPI (Python 3.11+)` |
 | | ORM/DB | `SQLAlchemy`, `PostgreSQL`, `Alembic` |
-| | Security | `python-jose (JWT)`, `Passlib (Argon2)` |
-| **AI / RAG** | LLMs | `Gemini 1.5 Pro`, `Llama 3.1-70B (Groq)` |
+| | Security | `python-jose (JWT)`, `bcrypt` |
+| **AI / RAG** | LLMs | `Gemini 2.5 Flash`, `Llama 3.1-70B (Groq)` |
 | | Embeddings | `all-MiniLM-L6-v2` |
 | | Vector Store | `FAISS (Fast AI Similarity Search)` |
 | | Orchestration | `LangChain`, `Pydantic Agents` |
@@ -113,28 +118,47 @@ git clone https://github.com/ISHANSHIRODE01/AI-powered-portfolio-platform.git
 cd AI-powered-portfolio-platform
 ```
 
-### **2. Backend Setup**
-```bash
-cd backend
+### 2. Backend setup in PowerShell
+
+From the repository root, run the following commands. Keep any existing local configuration.
+
+```powershell
+Set-Location backend
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-# Create .env with GEMINI_API_KEY, GITHUB_API_KEY, SUPABASE_URL
-uvicorn main:app --reload --port 8000
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+.\venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
-### **3. Frontend Setup**
-```bash
-cd frontend
-npm install
-npm run dev
+Set a private, random `JWT_SECRET` to keep tokens valid across restarts. The fallback secret lasts one process. Use `DATABASE_URL` for database selection and `CORS_ORIGINS` for comma-separated browser origins. Optional integrations use `GEMINI_API_KEY`, `GITHUB_API_KEY` and `REDIS_URL`. The first AI chat may download embedding weights.
+
+### 3. Frontend setup in a second PowerShell window
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
 ```
+
+The API defaults to `http://localhost:8000`. To override it, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` before starting or building Next.js.
+
+### 4. Run the isolated tests from the repository root
+
+```powershell
+Set-Location backend
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
+Set-Location ../frontend
+npm.cmd run lint
+npm.cmd run build
+```
+
+The integration suite uses temporary SQLite storage and a mocked GitHub response. The older scripts directly under `backend` expect a running server.
 
 ---
 
 ## 🛡️ Security & Privacy
 - **JWT Authentication**: Secure session management for all dashboard actions.
-- **Contextual Sandboxing**: The RAG chatbot is strictly limited to the user's provided data, preventing prompt injection and data leaks.
+- Public chat uses the selected profile as context. Keep private data out of published profiles and resumes.
 - **Environment Isolation**: Sensitive keys are never exposed to the client-side.
 
 ---
